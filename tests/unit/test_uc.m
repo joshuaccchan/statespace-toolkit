@@ -61,9 +61,10 @@ for k = [3 4]
 end
 
 % malformed input
-bad = {{y, 'gap', 'garch'}, {[y; NaN]}, {y, 'prior', struct('tau1', struct('a1', 0))}, {y, 'draws', 1}};
+bad = {{y, 'gap', 'garch'}, {[y; NaN]}, {y, 'prior', struct('tau1', struct('a1', 0))}, {y, 'draws', 1}, ...
+    {y, 'prior', struct('tau1', struct('V1a', 2))}};
 ids = {'ssm:models:uc:badOption', 'ssm:models:uc:badData', 'ssm:models:uc:badOption', ...
-    'ssm:models:uc:badOption'};
+    'ssm:models:uc:badOption', 'ssm:models:uc:badOption'};
 for i = 1:numel(bad)
     try
         ssm.models.uc(bad{i}{:});

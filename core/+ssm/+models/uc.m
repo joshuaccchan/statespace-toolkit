@@ -53,7 +53,7 @@
 % m0 = 0, V0 = 5 and IG(10, .45); an AR(1) with m0 = 0, V0 = 5, phi0 = .9, Vphi = 1 and
 % IG(10, .45); and tau1 with a0 = 0, b0 = 5, V1a = 0 and V1b = 1 when the trend's log
 % variance is a random walk, as in UCSV, and with a0 = 0, b0 = 0, V1a = 5 and V1b = 0
-% otherwise.
+% otherwise. Exactly one of V1a and V1b is positive.
 %
 % Each sweep draws the trend in one block by ssm.simulate_states (with the MA term, through
 % s = Hpsi\tau, whose gap errors are independent); each log variance and its parameters, a
@@ -138,10 +138,13 @@ for loop = 1:nsim + burnin
     % the gap: its errors u
     [st.gap, a] = draw_logvar(m.gap, st.gap, u, T);
     acc.gap_phi = acc.gap_phi + a;
-    % the trend: its innovations b, from t = 2 when tau_1 has its own variance V1a
+    % the trend: its innovations b, the first divided by sqrt(V1b); from t = 2 when tau_1 has
+    % its own variance V1a
     if m.tau1.V1a == 0
-        [st.trend, a] = draw_logvar(m.trend, st.trend, b/sqrt(m.tau1.V1b), T);
+        e = b; e(1) = b(1)/sqrt(m.tau1.V1b);
+        [st.trend, a] = draw_logvar(m.trend, st.trend, e, T);
     else
+        st.trend.x = st.trend.x(2:end);
         [st.trend, a] = draw_logvar(m.trend, st.trend, b(2:end), T);
         st.trend.x = [st.trend.x(1); st.trend.x];      % x(1) is not used
     end
@@ -222,6 +225,10 @@ if strcmp(trend, 'rw')
     m.tau1 = override(struct('a0', 0, 'b0', 5, 'V1a', 0, 'V1b', 1), pr, 'tau1');
 else
     m.tau1 = override(struct('a0', 0, 'b0', 0, 'V1a', 5, 'V1b', 0), pr, 'tau1');
+end
+t = m.tau1;
+if t.b0 < 0 || t.V1a < 0 || t.V1b < 0 || (t.V1a > 0) == (t.V1b > 0)
+    error('ssm:models:uc:badOption', 'prior.tau1 needs b0 >= 0, and exactly one of V1a and V1b positive');
 end
 m.ma = double(ma);
 m.free = {};
