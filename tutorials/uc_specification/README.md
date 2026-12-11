@@ -326,8 +326,8 @@ which estimates the model on `y(1:t)` and returns the point forecasts and log pr
 likelihoods of the next quarter and of the average over the next four, and the 90% predictive
 interval of that average; with `t = numel(y)` it forecasts from the last quarter, and the scores
 are `NaN`. It and the samplers are in [`private/`](private/), so scripts in this folder can call
-them; `uc_model` holds the specifications and priors of the unobserved components models, and a
-new specification is a new entry in it.
+them; `uc_options` holds the specifications of the unobserved components models, whose priors
+are the defaults of `ssm.models.uc`, and a new specification is a new entry in it.
 
 The script writes what it computed to `outdir`, which defaults to `tempdir` so that a run leaves
 the repository unchanged. `uc_specification_report.csv` holds one row per model, with its scores
